@@ -20,9 +20,6 @@ Download the database of screening runs from mycloud and put it in `src/lib/data
 
 ```
 
-https://cloud.pik-potsdam.de/index.php/s/FpT5bMSrEtyiCn6
-curl -u "FpT5bMSrEtyiCn6:mcc-pik" -H "X-Requested-With: XMLHttpRequest" "https://cloud.pik-potsdam.de/public.php/webdav?file=experiments.sql" --output experiments.sql
-
 
 ```
 

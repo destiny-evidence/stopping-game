@@ -104,11 +104,11 @@
 <main>
 <div class="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
 <article class="prose">
-<h1 >Stopping Criteria</h1>
+<h1 >Prioritised screening</h1>
 <p class="leading-relaxed">
-Do we need stopping criteria? Or can we guess based on when the curve flattens?
+Prioritised screening can return eligible studies faster than screening at random. However, since we don't know how many studies are eligible before we have screened them all, we don't know when to stop to achieve the proportion of eligible studies we are looking for
 
-<p class="leading-relaxed">Click on the start button, then click on the stop button once you think that <span class="underline decoration-red-600">{Math.round(recallTarget*100)}%</span> of relevant articles have been found.
+<p class="leading-relaxed">Click on the start button, then click on the stop button once you think that <span class="underline decoration-red-600">{Math.round(recallTarget*100)}%</span> of eligible articles have been found.
 
 <p>
 
