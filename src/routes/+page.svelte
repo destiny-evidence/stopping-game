@@ -1,15 +1,25 @@
 <script lang="ts">
   import type { PageData } from './$types';
+  import type { RunIteration } from '$lib/server/db';
   import LinePlot from '$lib/LinePlot.svelte';
   export let data: PageData;
 
+  type Result = {
+    target_recall: number;
+    recall: number;
+    screened: number;
+    work_saved: number;
+    p_work_saved: number;
+    col: string;
+    intensity: number;
+    tc: string;
+  }
+
   let run = data.run.map(d => d.y)
-  let timer: NodeJS.Timeout;
-  let show = false;
-  let interval
+  let interval: NodeJS.Timeout
   const recall_targets = [0.95,0.9,0.8]
 
-  function randomChoice(arr) {
+  function randomChoice(arr: number[]) {
       return arr[Math.floor(arr.length * Math.random())];
   }
   $: lim = 0;
@@ -18,16 +28,15 @@
   let speed = 100;
   $: finished = false;
   $: started = false;
-  let results = [];
+  let results: Result[] = [];
   let recallTarget = randomChoice(recall_targets);
-  console.log(recallTarget)
-  let recall;
-  let col;
+  let recall: number;
+  let col: string;
 
   const fetchRun = ()=> {
     fetch('/api/getRun')
     .then((res) => res.json())
-    .then((data) => {
+    .then((data: RunIteration[]) => {
       run = data.map(d => d.y);
       speed = 10000 / run.length;
       lim = 0;
@@ -39,14 +48,7 @@
     })
   }
 
-  const getRun = ()=> {
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      fetchRun();
-    }, 300)
-  }
-
-  const startInterval = (s)=>{
+  const startInterval = (s: number)=>{
     started = true;
     clearInterval(interval)
     interval = setInterval(()=>{
@@ -75,7 +77,7 @@
         } else {
           tc = ''
         }
-        let r = {
+        let r: Result = {
           'target_recall': recallTarget,
           'recall': recall,
           'screened': stop,
@@ -86,7 +88,6 @@
           'tc': tc
         }
         results = [...results,r]
-        console.log(results)
       }
     }, s)
   }
@@ -113,13 +114,13 @@ Prioritised screening can return eligible studies faster than screening at rando
 <p>
 
 {#if finished}
-  <button class="btn btn-blue" on:click={getRun}>Play again</button>
+  <button class="btn btn-blue" on:click={fetchRun}>Play again</button>
 {:else if started}
   {#if stop==0}
     <button class="btn btn-blue" on:click={stopScreening}>Stop</button>
   {/if}
 {:else}
-  <button class="btn btn-blue" on:click={startInterval(speed) }>Start</button>
+  <button class="btn btn-blue" on:click={() => startInterval(speed) }>Start</button>
 {/if}
 
 <div class="grid justify-items-center ...">
