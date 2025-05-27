@@ -1,3 +1,18 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@source inline("bg-{red,green}-{50,{100..900..100},950}");
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@layer base{
+    h1 {    
+        font-size: var(--text-3xl);  
+    }  
+    h2 {    
+        font-size: var(--text-2xl);  
+    }  
+    h3 {    
+        font-size: var(--text-xl);  
+    }
+}
+

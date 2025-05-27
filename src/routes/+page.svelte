@@ -1,8 +1,9 @@
 <script lang="ts">
-  import type { PageData } from './$types';
+  import type { PageProps } from './$types';
   import type { RunIteration } from '$lib/server/db';
   import LinePlot from '$lib/LinePlot.svelte';
-  export let data: PageData;
+  import ResultsTable from '$lib/resultsTable.svelte';
+  let { data }: PageProps = $props();
 
   type Result = {
     target_recall: number;
@@ -15,21 +16,21 @@
     tc: string;
   }
 
-  let run = data.run.map(d => d.y)
+  let run = $derived(data.run.map(d => d.y))
   let interval: NodeJS.Timeout
   const recall_targets = [0.95,0.9,0.8]
 
   function randomChoice(arr: number[]) {
       return arr[Math.floor(arr.length * Math.random())];
   }
-  $: lim = 0;
-  $: stop = 0;
-  let incr = Math.round(run.length/500);
+  let lim = $state(0);
+  let stop = $state(0);
+  let incr = $derived(Math.round(run.length/500));
   let speed = 100;
-  $: finished = false;
-  $: started = false;
-  let results: Result[] = [];
-  let recallTarget = randomChoice(recall_targets);
+  let finished: boolean = $state(false);
+  let started: boolean = $state(false);
+  let results: Result[] = $state([]);
+  let recallTarget = $state(randomChoice(recall_targets));
   let recall: number;
   let col: string;
 
@@ -43,7 +44,7 @@
       stop = 0;
       finished = false;
       started = false;
-      incr = 1;
+      //incr = 1;
       recallTarget = randomChoice(recall_targets);
     })
   }
@@ -105,25 +106,33 @@
 <main>
 <div class="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
 <article class="prose">
-<h1 >Prioritised screening</h1>
-<p class="leading-relaxed">
+<!-- <h1 class="text-5xl font-extrabold dark:text-white">Prioritised screening</h1> -->
+<h1 class="mb-2" >Prioritised screening</h1>
+
+<p class="leading-relaxed mb-2">
 Prioritised screening can return eligible studies faster than screening at random. However, since we don't know how many studies are eligible before we have screened them all, we don't know when to stop to achieve the proportion of eligible studies we are looking for
+</p>
 
-<p class="leading-relaxed">Click on the start button, then click on the stop button once you think that <span class="underline decoration-red-600">{Math.round(recallTarget*100)}%</span> of eligible articles have been found.
+<p class="leading-relaxed mb-3">Click on the start button, then click on the stop button once you think that <span class="underline decoration-red-600">{Math.round(recallTarget*100)}%</span> of eligible articles have been found.
+</p>
 
-<p>
+<p></p>
 
 {#if finished}
-  <button class="btn btn-blue" on:click={fetchRun}>Play again</button>
+  <p>
+  <button class="btn btn-blue" onclick={fetchRun}>Play again</button>
+  </p>
 {:else if started}
   {#if stop==0}
-    <button class="btn btn-blue" on:click={stopScreening}>Stop</button>
+    <button class="btn btn-blue" onclick={stopScreening}>Stop</button>
   {/if}
 {:else}
-  <button class="btn btn-blue" on:click={() => startInterval(speed) }>Start</button>
+  <p>
+  <button class="btn btn-blue" onclick={() => startInterval(speed) }>Start</button>
+  </p>
 {/if}
 
-<div class="grid justify-items-center ...">
+<div class="grid justify-items-center mb-3 ...">
   <div>
     <LinePlot alldata={run} lim={lim} stop={stop} />
   </div>
@@ -132,34 +141,20 @@ Prioritised screening can return eligible studies faster than screening at rando
 
 
 
+<h2 >Results</h2>
 
 {#if results.length>0}
 
-<h2 class="text-2xl font-bold">Results</h2>
-
 <div class="flex flex-col">
-<table class="table-fixed divide-y divide-gray-200 dark:divide-neutral-700">
-  <thead>
-    <th>Target recall</th>
-    <th>Your recall</th>
-    <th>Documents screened</th>
-    <th>Work saved (%)</th>
-    <th>Work saved (abs)</th>
-  </thead>
-<tbody>
-  {#each results as row}
-    <tr class="bg-{row.col}-{row.intensity} {row.tc}">
-        <td class="text-center">{Math.round(row.target_recall*100)}
-        <td class="text-center">{Math.round(row.recall*1000)/10}%</td>
-        <td class="text-center">{row.screened}</td>
-        <td class="text-center">{Math.round(row.p_work_saved*100)}%</td>
-        <td class="text-center">{row.work_saved}</td>
-    </tr>
-  {/each}
-</tbody>
-</table>
+
+<ResultsTable results={results} />
+
 </div>
+{:else}
+<p>You do not have any results yet</p>
 {/if}
+
+
 </article>
 </div>
 </main>
@@ -167,6 +162,9 @@ Prioritised screening can return eligible studies faster than screening at rando
 
 
 <style lang="postcss">
+  @reference "tailwindcss";
+
+  :global(html) {    background-color: theme(--color-gray-100);  }
 
   .btn {
     @apply font-bold py-2 px-4 rounded;
